@@ -1,36 +1,74 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Room Scheduler
 
-## Getting Started
+A full-stack meeting room booking and kiosk management system built with **Next.js 14**, **Prisma**, **PostgreSQL (Supabase)**, **NextAuth.js**, and **Google Calendar API**.
 
-First, run the development server:
+## Features
+
+- **Room Discovery & Booking**: Browse conference rooms, inspect live availability, and reserve time slots (`/room/[roomId]`).
+- **Kiosk Display Mode**: Dedicated tablet/wall-mounted room availability view (`/kiosk`).
+- **Admin Controls**: Manage rooms, bookings, and employee access (`/admin/rooms`).
+- **Google Calendar Sync & Email Notifications**: Calendar availability integration (`googleapis`) and transactional emails (`resend`).
+- **Concurrency Safety**: Includes a concurrent booking verification script (`test-concurrent-booking.js`).
+
+## Tech Stack
+
+- **Frontend / API**: Next.js 14, React 18, TypeScript, Tailwind CSS
+- **Database & Auth**: Prisma ORM, PostgreSQL (Supabase), NextAuth v4
+- **Integrations**: Google Calendar API, Resend
+
+## Prerequisites
+
+- **Node.js** 18+ and **npm**
+- A **PostgreSQL** database (e.g., Supabase)
+- Google OAuth credentials (with `https://www.googleapis.com/auth/calendar.readonly` scope)
+
+## Installation & Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+# 1. Clone the repository
+git clone https://github.com/Ali-HF/room-scheduler.git
+cd room-scheduler
+
+# 2. Install dependencies
+npm install
+
+# 3. Configure environment variables
+cp .env.example .env.local
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in `.env.local` using `.env.example` as reference:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Description |
+| --- | --- |
+| `DATABASE_URL` | Pooled PostgreSQL connection string (e.g., Supabase port `6543`) |
+| `DIRECT_URL` | Direct PostgreSQL connection string for Prisma migrations (port `5432`) |
+| `NEXTAUTH_URL` | Base URL (`http://localhost:3000` locally) |
+| `NEXTAUTH_SECRET` | Random secret for NextAuth JWT/session signing |
+| `ENCRYPTION_KEY` | 32-byte (64-hex-char) AES-256-GCM key for token encryption |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Google OAuth client credentials |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase project URL and public key |
+| `ADMIN_EMAILS` | Comma-separated list of admin email addresses |
+| `ALLOWED_EMAIL_DOMAIN` | Optional domain restriction (leave blank to allow all) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+# 4. Generate Prisma client, push schema, and seed employees
+npx prisma generate
+npx prisma db push
+npm run seed
 
-## Learn More
+# 5. Start the development server
+npm run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start Next.js development server |
+| `npm run build` | Build production bundle |
+| `npm start` | Start production server |
+| `npm run lint` | Run ESLint |
+| `npm run seed` | Seed employee records (`node seed-employees.js`) |
+| `node test-concurrent-booking.js` | Test concurrent booking conflict handling |
